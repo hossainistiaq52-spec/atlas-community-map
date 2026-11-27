@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ATLAS Chattogram · Community Issue Map (demo)</title>
+<meta name="description" content="A demo map where people mark flood, road-blockage and drainage problems in Chattogram with red or yellow pins and keep updating them. Not real-time; runs entirely in your browser.">
+<meta name="theme-color" content="#0a1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2338d0ff'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' font-family='Arial' font-weight='700' fill='%2304101c'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">A</div>
+    <div><h1>ATLAS <span>Chattogram</span></h1><small>Community issue map · demo</small></div>
+  </div>
+  <div class="top-actions">
+    <label class="sr-only" for="areaSelect">Jump to area</label>
+    <select id="areaSelect"></select>
+    <button id="listBtn" class="btn mobile-only" type="button" aria-expanded="false" aria-label="Show reports list">☰<span class="hide-sm"> Reports</span></button>
+    <button id="reportBtn" class="btn primary" type="button" aria-pressed="false">＋ Report issue</button>
+    <div class="menu">
+      <button id="menuBtn" class="btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More options">⋯</button>
+      <div id="menuList" class="menu-list" hidden role="menu">
+        <button type="button" data-act="export" role="menuitem">⬇ Export reports (JSON)</button>
+        <button type="button" data-act="import" role="menuitem">⬆ Import reports (JSON)</button>
+        <hr>
+        <button type="button" data-act="reset" role="menuitem">↺ Reset to demo data</button>
+        <button type="button" data-act="about" role="menuitem">ⓘ About this demo</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="Reports">
+    <div class="stats" id="stats"></div>
+    <div class="controls">
+      <label class="sr-only" for="search">Search reports</label>
+      <input id="search" type="search" placeholder="Search reports…" autocomplete="off">
+      <div class="chips" id="catChips" role="group" aria-label="Filter by category"></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+        <div class="chips" id="sevChips" role="group" aria-label="Filter by severity"></div>
+        <div class="seg" id="statusSeg" role="group" aria-label="Filter by status"></div>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <label class="sr-only" for="sortSelect">Sort</label>
+        <select id="sortSelect">
+          <option value="newest">Newest first</option>
+          <option value="severity">Most severe first</option>
+          <option value="confirmed">Most confirmed</option>
+        </select>
+        <span id="countLabel" class="meta"></span>
+      </div>
+    </div>
+    <div class="list" id="list" aria-live="polite"></div>
+    <div class="side-foot">Demo project · reports stay in <b>your browser</b> (not shared, not real-time). Sample reports are fictional.</div>
+  </aside>
+
+  <section class="map-wrap" id="mapWrap">
+    <div id="map" tabindex="0" role="application" aria-label="Map of Chattogram. Use arrow keys to pan, plus and minus to zoom."></div>
+    <div class="map-top">
+      <div class="seg" id="baseSeg" role="group" aria-label="Map style"></div>
+      <button id="locateBtn" class="icon-btn" type="button" title="Find my location" aria-label="Find my location">⌖</button>
+    </div>
+    <div class="legend" aria-label="Legend">
+      <span><i style="background:var(--red)"></i>Critical</span>
+      <span><i style="background:var(--yellow)"></i>Warning</span>
+      <span><i style="background:var(--green)"></i>Resolved</span>
+    </div>
+    <div id="banner" class="banner" hidden><span>Click the map to place the problem</span><button type="button" id="cancelReport">Cancel</button></div>
+    <div id="quick" class="quick" hidden><button type="button" id="quickBtn">＋ Report an issue here</button></div>
+    <section id="panel" class="panel" hidden aria-live="polite"></section>
+  </section>
+</div>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <div class="dlg">
+    <h2 id="aboutTitle">About this demo</h2>
+    <p>ATLAS Chattogram is a small <b>community issue map</b>. Anyone can drop a <b style="color:var(--red)">red</b> (critical) or <b style="color:var(--yellow)">yellow</b> (warning) pin on a flood, blocked road or drainage problem, describe it, and let others confirm it, add updates, or mark it resolved.</p>
+    <div class="warnbox"><b>Important:</b> this is a portfolio prototype. It is <b>not real-time</b>, not connected to any authority, and not a source for safety decisions. Everything is stored only in <b>your browser</b> (localStorage). The sample reports are <b>fictional</b>, placed near well-known areas for demonstration.</div>
+    <h3>How to use</h3>
+    <ul><li>Press <b>＋ Report issue</b>, then click the map (or just click the map and choose “Report an issue here”).</li>
+      <li>Pick a category, choose red or yellow, write what is wrong, and submit.</li>
+      <li>Open any pin to confirm it (“I see this too”), post updates, or mark it resolved.</li>
+      <li>Use <b>Export / Import</b> in the ⋯ menu to move reports between browsers.</li></ul>
+    <h3>Built with</h3>
+    <p>Plain HTML, CSS and JavaScript, with a custom lightweight map engine (no libraries, no build step, no API keys).</p>
+    <h3>Map credits</h3>
+    <p>Street/dark maps: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>. Satellite: Esri, Maxar, Earthstar Geographics. Map tiles load from those providers and are subject to their terms.</p>
+    <div class="actions" style="margin-top:14px"><button class="btn primary" type="button" id="aboutClose">Got it</button></div>
+  </div>
+</dialog>
+
+<script src="js/geo.js"></script>
+<script src="js/store.js"></script>
+<script src="js/map.js"></script>
+<script src="data/seed.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

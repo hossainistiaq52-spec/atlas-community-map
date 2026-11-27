@@ -1,0 +1,12 @@
+{
+  "name": "atlas-chattogram-community-map",
+  "version": "1.0.0",
+  "description": "Community issue map demo: mark floods, road blockages and drainage problems in Chattogram with red/yellow pins.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "npx --yes serve -l 8080 .",
+    "test": "node --test tests/store.test.js",
+    "test:e2e": "python tests/e2e/run.py"
+  }
+}
